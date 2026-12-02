@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ميزانيتي | MyBudget</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f0f4f8;color:#172b40;margin:0;padding:18px}
+main{max-width:600px;margin:auto}
+header{padding:18px 0}
+h1{margin:0;font-size:30px}
+h2{font-size:19px}
+small{color:#64748b}
+.card{background:white;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 3px 15px #00000008}
+.hero{background:#123c35;color:white}
+.hero small{color:#b5ded3}
+.amount{font-size:32px;font-weight:bold;margin:10px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stats div{background:#ffffff15;padding:12px;border-radius:12px}
+input,select,button{font:inherit;width:100%;padding:13px;border-radius:10px;margin:6px 0}
+input,select{border:1px solid #dce3ea;background:#fff;min-width:0}
+button{background:#16836b;color:white;border:0;font-weight:bold;cursor:pointer}
+.secondary{background:#e7edf2;color:#172b40}
+.danger{color:#b91c1c}
+.line{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.line input{width:120px}
+.bar{height:8px;background:#e5e7eb;border-radius:10px;overflow:hidden;margin:10px 0}
+.fill{height:100%;background:#16836b}
+.item{border-bottom:1px solid #edf0f3;padding:12px 0}
+.delete{width:auto;background:#fee2e2;color:#b91c1c;padding:7px 12px}
+footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<small>MyBudget • V1.0</small>
+<h1>ميزانيتي</h1>
+<p>تحكم في دخلك ومستقبلك المالي</p>
+<input type="month" id="month">
+</header>
+
+<section class="card hero">
+<small>الرصيد المتبقي</small>
+<div class="amount" id="balance">0 ر.س</div>
+<div class="stats">
+<div>الدخل<p id="incomeView">0</p></div>
+<div>المصروفات<p id="spentView">0</p></div>
+<div>المخصصات<p id="allocated">0</p></div>
+<div>الادخار المرحل<p id="saving">0</p></div>
+</div>
+</section>
+
+<section class="card">
+<h2>الدخل الشهري</h2>
+<input id="income" type="number" min="0" placeholder="إجمالي الدخل">
+<button onclick="saveIncome()">اعتماد الدخل</button>
+<small id="incomeStatus"></small>
+</section>
+
+<section class="card">
+<h2>توزيع الميزانية</h2>
+<div id="categories"></div>
+<button class="secondary" onclick="addCategory()">إضافة بند جديد</button>
+<p id="unallocated"></p>
+</section>
+
+<section class="card">
+<h2>تسجيل مصروف</h2>
+<select id="category"></select>
+<input id="expense" type="number" min="0.01" step="0.01" placeholder="المبلغ بالريال">
+<input id="note" placeholder="وصف المصروف (اختياري)">
+<button onclick="addExpense()">تسجيل وخصم المبلغ</button>
+</section>
+
+<section class="card">
+<h2>سجل المصروفات</h2>
+<div id="history"></div>
+</section>
+
+<section class="card">
+<h2>إغلاق الشهر والادخار</h2>
+<p id="closing"></p>
+<button onclick="closeMonth()" id="closeBtn">إغلاق الشهر وترحيل المتبقي</button>
+</section>
+<footer>ميزانيتي • بياناتك محفوظة محلياً على جهازك</footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' ر.س';
+const now=new Date();
+const current=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+let db=JSON.parse(localStorage.getItem('mybudget-v1')||'{}');
+$('month').value=current;
+let data;
+function save(){
+localStorage.setItem('mybudget-v1',JSON.stringify(db));
+}
+function load(){
+let m=$('month').value;
+if(!m)return;
+if(!db[m]){
+db[m]={income:0,locked:false,closed:false,cats:[
+{name:'إيجار السكن',budget:0},
+{name:'أقساط البنك',budget:0},
+{name:'إمكان',budget:0},
+{name:'الإنترنت',budget:0},
+{name:'مصاريف المنزل',budget:0},
+{name:'المواصلات',budget:0},
+{name:'الكهرباء والماء',budget:0},
+{name:'أخرى',budget:0}
+],expenses:[]};
+}
+data=db[m];
+save();render();
+}
+function spent(i){
+return data.expenses.filter(e=>e.cat===i).reduce((s,e)=>s+e.amount,0);
+}
+function total(){
+return data.expenses.reduce((s,e)=>s+e.amount,0);
+}
+function saveIncome(){
+if(data.locked||data.closed)return;
+let n=Number($('income').value);
+if(!Number.isFinite(n)||n<=0)return alert('أدخل دخلاً صحيحاً');
+if(!confirm('اعتماد الدخل لهذا الشهر؟ لن تتمكن من تعديله بعد الاعتماد.'))return;
+data.income=n;
+data.locked=true;
+save();render();
+}
+function setBudget(i,v){
+if(data.closed)return;
+data.cats[i].budget=Math.max(0,Number(v)||0);
+save();render();
+}
+function addCategory(){
+if(data.closed)return;
+let name=prompt('اسم البند الجديد');
+if(!name||!name.trim())return;
+data.cats.push({name:name.trim(),budget:0});
+save();render();
+}
+function addExpense(){
+if(data.closed||!data.locked)return alert('اعتمد الدخل أولاً وتأكد أن الشهر مفتوح');
+let amount=Number($('expense').value);
+let cat=Number($('category').value);
+if(!Number.isFinite(amount)||amount<=0)return alert('أدخل مبلغاً صحيحاً');
+data.expenses.push({cat,amount,note:$('note').value,date:new Date().toLocaleDateString('ar-SA')});
+$('expense').value='';
+$('note').value='';
+save();render();
+}
+function removeExpense(i){
+if(data.closed)return;
+if(confirm('حذف المصروف؟')){
+data.expenses.splice(i,1);
+save();render();
+}
+}
+function closeMonth(){
+if(data.closed||!data.locked)return;
+if($('month').value>=current)return alert('يمكن إغلاق الشهر بعد انتهائه');
+if(!confirm('إغلاق الشهر نهائياً وترحيل الرصيد؟'))return;
+data.closed=true;
+data.saved=Math.max(0,data.income-total());
+save();render();
+}
+function esc(s){
+return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function render(){
+let t=total();
+let a=data.cats.reduce((s,c)=>s+c.budget,0);
+$('balance').textContent=money(data.income-t);
+$('incomeView').textContent=money(data.income);
+$('spentView').textContent=money(t);
+$('allocated').textContent=money(a);
+$('saving').textContent=money(Object.values(db).reduce((s,m)=>s+(m.saved||0),0));
+$('income').value=data.income||'';
+$('income').disabled=data.locked||data.closed;
+$('incomeStatus').textContent=data.locked?'تم اعتماد الدخل':'أدخل إجمالي دخلك الشهري';
+$('unallocated').textContent='غير المخصص: '+money(data.income-a);
+$('categories').innerHTML=data.cats.map((c,i)=>{
+let s=spent(i),r=c.budget-s;
+return `<div class="item">
+<div class="line"><b>${esc(c.name)}</b>
+<input type="number" min="0" value="${c.budget}" onchange="setBudget(${i},this.value)" ${data.closed?'disabled':''}></div>
+<div class="bar"><div class="fill" style="width:${c.budget?Math.min(100,s/c.budget*100):s?100:0}%"></div></div>
+<div class="line"><small>المصروف: ${money(s)}</small><small class="${r<0?'danger':''}">المتبقي: ${money(r)}</small></div>
+</div>`;
+}).join('');
+let selected=$('category').value;
+$('category').innerHTML=data.cats.map((c,i)=>`<option value="${i}">${esc(c.name)}</option>`).join('');
+if(selected!=='')$('category').value=selected;
+$('history').innerHTML=data.expenses.length?data.expenses.map((e,i)=>`<div class="item"><div class="line"><b>${esc(data.cats[e.cat].name)}</b><b>${money(e.amount)}</b></div><small>${esc(e.note)} ${esc(e.date)}</small>${data.closed?'':`<button class="delete" onclick="removeExpense(${i})">حذف</button>`}</div>`).join(''):'لا توجد مصروفات مسجلة';
+$('closing').textContent=data.closed?'تم إغلاق الشهر':'الادخار المتوقع: '+money(Math.max(0,data.income-t));
+$('closeBtn').disabled=data.closed;
+}
+$('month').onchange=load;
+load();
+</script>
+</body>
+</html>
