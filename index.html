@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ميزانيتي</title>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+OneSignalDeferred.push(async function(OneSignal) {
+  await OneSignal.init({
+    appId: "7fd52324-6975-4d3b-8466-9324ba52ad5a",
+    serviceWorkerPath: "OneSignalSDKWorker.js",
+    serviceWorkerParam: {scope: "./"},
+    notifyButton: {enable: true}
+  });
+});
+</script>
 <style>*{box-sizing:border-box}body{font:16px Arial;background:#eef3f2;color:#173c35;margin:0}main{max-width:620px;margin:auto;padding:16px}section{background:white;padding:16px;border-radius:16px;margin:12px 0}input,select,button{font:inherit;padding:12px;border:1px solid #ccd9d5;border-radius:9px;margin:4px 0;max-width:100%}input,select{width:100%}button{background:#16765f;color:white;border:0;cursor:pointer}button:disabled{opacity:.4}.line{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.bad{color:#b91c1c}.warn{color:#a16207}.hero{background:#123c35;color:white}small{display:block;margin:8px 0}h2{font-size:19px}article{border-bottom:1px solid #ddd;padding:12px 0}body{background:#f1f5f4;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif}main{padding:16px 16px 40px}h1{font-size:30px}h1 small{font-size:13px;color:#64748b}section{box-shadow:0 3px 16px #123c350b}button{min-height:44px}input,select{min-height:48px;background:white;color:#173c35}article:last-child{border:0}.meter{height:8px;background:#e5ebe9;border-radius:8px;overflow:hidden;margin:8px 0}.meter i{display:block;height:100%;background:#16836b}.meter.warn i{background:#d99a16}.meter.bad i{background:#b91c1c}#notice{padding:12px;background:#fff4d5;border-radius:12px;margin:10px 0}#notice:empty{display:none}</style>
 <main>
 <h1>ميزانيتي <small>V1.2</small>
