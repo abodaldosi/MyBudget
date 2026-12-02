@@ -1,208 +1,93 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>ميزانيتي | MyBudget</title>
-<style>
-*{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#f0f4f8;color:#172b40;margin:0;padding:18px}
-main{max-width:600px;margin:auto}
-header{padding:18px 0}
-h1{margin:0;font-size:30px}
-h2{font-size:19px}
-small{color:#64748b}
-.card{background:white;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 3px 15px #00000008}
-.hero{background:#123c35;color:white}
-.hero small{color:#b5ded3}
-.amount{font-size:32px;font-weight:bold;margin:10px 0}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stats div{background:#ffffff15;padding:12px;border-radius:12px}
-input,select,button{font:inherit;width:100%;padding:13px;border-radius:10px;margin:6px 0}
-input,select{border:1px solid #dce3ea;background:#fff;min-width:0}
-button{background:#16836b;color:white;border:0;font-weight:bold;cursor:pointer}
-.secondary{background:#e7edf2;color:#172b40}
-.danger{color:#b91c1c}
-.line{display:flex;justify-content:space-between;gap:10px;align-items:center}
-.line input{width:120px}
-.bar{height:8px;background:#e5e7eb;border-radius:10px;overflow:hidden;margin:10px 0}
-.fill{height:100%;background:#16836b}
-.item{border-bottom:1px solid #edf0f3;padding:12px 0}
-.delete{width:auto;background:#fee2e2;color:#b91c1c;padding:7px 12px}
-footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
-</style>
-</head>
-<body>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ميزانيتي</title>
+<style>*{box-sizing:border-box}body{font:16px Arial;background:#eef3f2;color:#173c35;margin:0}main{max-width:620px;margin:auto;padding:16px}section{background:white;padding:16px;border-radius:16px;margin:12px 0}input,select,button{font:inherit;padding:12px;border:1px solid #ccd9d5;border-radius:9px;margin:4px 0;max-width:100%}input,select{width:100%}button{background:#16765f;color:white;border:0;cursor:pointer}button:disabled{opacity:.4}.line{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.bad{color:#b91c1c}.warn{color:#a16207}.hero{background:#123c35;color:white}small{display:block;margin:8px 0}h2{font-size:19px}article{border-bottom:1px solid #ddd;padding:12px 0}body{background:#f1f5f4;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif}main{padding:16px 16px 40px}h1{font-size:30px}h1 small{font-size:13px;color:#64748b}section{box-shadow:0 3px 16px #123c350b}button{min-height:44px}input,select{min-height:48px;background:white;color:#173c35}article:last-child{border:0}.meter{height:8px;background:#e5ebe9;border-radius:8px;overflow:hidden;margin:8px 0}.meter i{display:block;height:100%;background:#16836b}.meter.warn i{background:#d99a16}.meter.bad i{background:#b91c1c}#notice{padding:12px;background:#fff4d5;border-radius:12px;margin:10px 0}#notice:empty{display:none}</style>
 <main>
-<header>
-<small>MyBudget • V1.0</small>
-<h1>ميزانيتي</h1>
-<p>تحكم في دخلك ومستقبلك المالي</p>
+<h1>ميزانيتي <small>V1.2</small>
+</h1>
+<label for="month">الشهر المالي</label>
 <input type="month" id="month">
-</header>
-
-<section class="card hero">
-<small>الرصيد المتبقي</small>
-<div class="amount" id="balance">0 ر.س</div>
-<div class="stats">
-<div>الدخل<p id="incomeView">0</p></div>
-<div>المصروفات<p id="spentView">0</p></div>
-<div>المخصصات<p id="allocated">0</p></div>
-<div>الادخار المرحل<p id="saving">0</p></div>
+<div id="notice" role="status">
+</div>
+<section>
+<h2>الدخل الشهري</h2>
+<input id="income" type="number" min="0" step=".01" placeholder="الدخل">
+<button id="approve">اعتماد الدخل</button>
+</section>
+<section>
+<h2>تسجيل مصروف</h2>
+<select id="cat">
+</select>
+<input id="amount" type="number" min=".01" step=".01" placeholder="المبلغ">
+<input id="note" placeholder="الوصف">
+<button id="add">تسجيل المصروف</button>
+</section>
+<section>
+<h2>الالتزامات الثابتة</h2>
+<div id="bills">
 </div>
 </section>
-
-<section class="card">
-<h2>الدخل الشهري</h2>
-<input id="income" type="number" min="0" placeholder="إجمالي الدخل">
-<button onclick="saveIncome()">اعتماد الدخل</button>
-<small id="incomeStatus"></small>
+<section>
+<h2>إعداد المخصصات المتكررة</h2>
+<div id="settings">
+</div>
+<input id="name" placeholder="اسم بند جديد">
+<input id="budget" type="number" min="0" step=".01" placeholder="المبلغ الشهري">
+<select id="kind">
+<option value="fixed">التزام ثابت</option>
+<option value="flex">مصروف مرن</option>
+</select>
+<button id="newcat">إضافة بند</button>
+<small>تعديل المخصص يطبق على الشهر المفتوح المحدد والأشهر الجديدة، ولا يغير الأشهر المغلقة.</small>
 </section>
-
-<section class="card">
-<h2>توزيع الميزانية</h2>
-<div id="categories"></div>
-<button class="secondary" onclick="addCategory()">إضافة بند جديد</button>
-<p id="unallocated"></p>
+<section class="hero">
+<h2>الملخص المالي</h2>
+<div id="summary">
+</div>
 </section>
-
-<section class="card">
-<h2>تسجيل مصروف</h2>
-<select id="category"></select>
-<input id="expense" type="number" min="0.01" step="0.01" placeholder="المبلغ بالريال">
-<input id="note" placeholder="وصف المصروف (اختياري)">
-<button onclick="addExpense()">تسجيل وخصم المبلغ</button>
+<section>
+<h2>سجل العمليات</h2>
+<div id="history">
+</div>
+<button id="close">إغلاق الشهر</button>
 </section>
-
-<section class="card">
-<h2>سجل المصروفات</h2>
-<div id="history"></div>
+<section>
+<h2>التذكير اليومي</h2>
+<p>الساعة 11 مساءً. الإشعار في الخلفية غير مفعل. يمكنك إضافة تذكير متكرر إلى تطبيق تذكيرات الآيفون.</p>
+<button id="backup">تصدير نسخة احتياطية</button>
+<small>البيانات محفوظة محلياً على الجهاز.</small>
 </section>
-
-<section class="card">
-<h2>إغلاق الشهر والادخار</h2>
-<p id="closing"></p>
-<button onclick="closeMonth()" id="closeBtn">إغلاق الشهر وترحيل المتبقي</button>
-</section>
-<footer>ميزانيتي • بياناتك محفوظة محلياً على جهازك</footer>
 </main>
-
 <script>
-const $=id=>document.getElementById(id);
-const money=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' ر.س';
-const now=new Date();
-const current=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
-let db=JSON.parse(localStorage.getItem('mybudget-v1')||'{}');
-$('month').value=current;
-let data;
-function save(){
-localStorage.setItem('mybudget-v1',JSON.stringify(db));
-}
-function load(){
-let m=$('month').value;
-if(!m)return;
-if(!db[m]){
-db[m]={income:0,locked:false,closed:false,cats:[
-{name:'إيجار السكن',budget:0},
-{name:'أقساط البنك',budget:0},
-{name:'إمكان',budget:0},
-{name:'الإنترنت',budget:0},
-{name:'مصاريف المنزل',budget:0},
-{name:'المواصلات',budget:0},
-{name:'الكهرباء والماء',budget:0},
-{name:'أخرى',budget:0}
-],expenses:[]};
-}
-data=db[m];
-save();render();
-}
-function spent(i){
-return data.expenses.filter(e=>e.cat===i).reduce((s,e)=>s+e.amount,0);
-}
-function total(){
-return data.expenses.reduce((s,e)=>s+e.amount,0);
-}
-function saveIncome(){
-if(data.locked||data.closed)return;
-let n=Number($('income').value);
-if(!Number.isFinite(n)||n<=0)return alert('أدخل دخلاً صحيحاً');
-if(!confirm('اعتماد الدخل لهذا الشهر؟ لن تتمكن من تعديله بعد الاعتماد.'))return;
-data.income=n;
-data.locked=true;
-save();render();
-}
-function setBudget(i,v){
-if(data.closed)return;
-data.cats[i].budget=Math.max(0,Number(v)||0);
-save();render();
-}
-function addCategory(){
-if(data.closed)return;
-let name=prompt('اسم البند الجديد');
-if(!name||!name.trim())return;
-data.cats.push({name:name.trim(),budget:0});
-save();render();
-}
-function addExpense(){
-if(data.closed||!data.locked)return alert('اعتمد الدخل أولاً وتأكد أن الشهر مفتوح');
-let amount=Number($('expense').value);
-let cat=Number($('category').value);
-if(!Number.isFinite(amount)||amount<=0)return alert('أدخل مبلغاً صحيحاً');
-data.expenses.push({cat,amount,note:$('note').value,date:new Date().toLocaleDateString('ar-SA')});
-$('expense').value='';
-$('note').value='';
-save();render();
-}
-function removeExpense(i){
-if(data.closed)return;
-if(confirm('حذف المصروف؟')){
-data.expenses.splice(i,1);
-save();render();
-}
-}
-function closeMonth(){
-if(data.closed||!data.locked)return;
-if($('month').value>=current)return alert('يمكن إغلاق الشهر بعد انتهائه');
-if(!confirm('إغلاق الشهر نهائياً وترحيل الرصيد؟'))return;
-data.closed=true;
-data.saved=Math.max(0,data.income-total());
-save();render();
-}
-function esc(s){
-return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-function render(){
-let t=total();
-let a=data.cats.reduce((s,c)=>s+c.budget,0);
-$('balance').textContent=money(data.income-t);
-$('incomeView').textContent=money(data.income);
-$('spentView').textContent=money(t);
-$('allocated').textContent=money(a);
-$('saving').textContent=money(Object.values(db).reduce((s,m)=>s+(m.saved||0),0));
-$('income').value=data.income||'';
-$('income').disabled=data.locked||data.closed;
-$('incomeStatus').textContent=data.locked?'تم اعتماد الدخل':'أدخل إجمالي دخلك الشهري';
-$('unallocated').textContent='غير المخصص: '+money(data.income-a);
-$('categories').innerHTML=data.cats.map((c,i)=>{
-let s=spent(i),r=c.budget-s;
-return `<div class="item">
-<div class="line"><b>${esc(c.name)}</b>
-<input type="number" min="0" value="${c.budget}" onchange="setBudget(${i},this.value)" ${data.closed?'disabled':''}></div>
-<div class="bar"><div class="fill" style="width:${c.budget?Math.min(100,s/c.budget*100):s?100:0}%"></div></div>
-<div class="line"><small>المصروف: ${money(s)}</small><small class="${r<0?'danger':''}">المتبقي: ${money(r)}</small></div>
-</div>`;
-}).join('');
-let selected=$('category').value;
-$('category').innerHTML=data.cats.map((c,i)=>`<option value="${i}">${esc(c.name)}</option>`).join('');
-if(selected!=='')$('category').value=selected;
-$('history').innerHTML=data.expenses.length?data.expenses.map((e,i)=>`<div class="item"><div class="line"><b>${esc(data.cats[e.cat].name)}</b><b>${money(e.amount)}</b></div><small>${esc(e.note)} ${esc(e.date)}</small>${data.closed?'':`<button class="delete" onclick="removeExpense(${i})">حذف</button>`}</div>`).join(''):'لا توجد مصروفات مسجلة';
-$('closing').textContent=data.closed?'تم إغلاق الشهر':'الادخار المتوقع: '+money(Math.max(0,data.income-t));
-$('closeBtn').disabled=data.closed;
-}
-$('month').onchange=load;
-load();
+
+const $=x=>document.getElementById(x), key='mybudget-v11', money=x=>(x/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' ر.س', cents=x=>Math.round(Number(x)*100), esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const date=new Date(), current=date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0'); const next=m=>{let [y,n]=m.split('-').map(Number);return n===12?(y+1)+'-01':y+'-'+String(n+1).padStart(2,'0')};
+let storageOK=true;function read(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){storageOK=false;return null}}let db=read(key);if(!db){let old=read('mybudget-v1')||{}, keys=Object.keys(old).filter(k=>/^\d{4}-\d{2}$/.test(k)&&Array.isArray(old[k]?.cats)&&Array.isArray(old[k]?.expenses)).sort(), last=old[keys.at(-1)];let defaults=['إيجار السكن','أقساط البنك','إمكان','الإنترنت','مصاريف المنزل','المواصلات','الكهرباء والماء','أخرى'];db={templates:(last?.cats||defaults.map(name=>({name,budget:0}))).map((c,i)=>({id:'c'+i,name:c.name,budget:cents(c.budget),kind:i<4?'fixed':'flex'})),months:{}};for(let m of keys){let o=old[m];db.months[m]={income:cents(o.income),locked:o.locked,closed:o.closed,saved:cents(o.saved||0),cats:o.cats.map((c,i)=>({id:'c'+i,name:c.name,budget:cents(c.budget),kind:i<4?'fixed':'flex'})),expenses:o.expenses.map(e=>({id:'c'+e.cat,amount:cents(e.amount),note:e.note||'',date:e.date||''})),deferred:{},legacy:true}}}
+function save(){try{if(storageOK)localStorage.setItem(key,JSON.stringify(db))}catch(e){storageOK=false}}let m,d;function make(k){return {income:0,locked:false,closed:false,cats:db.templates.map(c=>({...c})),expenses:[],deferred:{},saved:0}}function ensure(k){let keys=Object.keys(db.months).sort();let start=keys[0]||k;if(k<start)start=k;for(let p=start;p<=k;p=next(p)){if(!db.months[p])db.months[p]=make(p)}}function load(){m=$('month').value||current;ensure(m);d=db.months[m];save();render()}
+const spent=(month,id)=>month.expenses.filter(e=>e.id===id).reduce((s,e)=>s+e.amount,0);function arrears(k,id){let carry=0;for(let p of Object.keys(db.months).sort()){if(p>=k)break;let a=db.months[p],c=a.cats.find(c=>c.id===id&&c.kind==='fixed');if(c){carry=Math.max(0,carry+c.budget-spent(a,id));if(a.legacy)carry=0}}return carry}const due=c=>c.budget+(c.kind==='fixed'?arrears(m,c.id):0);const remaining=c=>Math.max(0,due(c)-spent(d,c.id));const total=()=>d.expenses.reduce((s,e)=>s+e.amount,0);const reserved=()=>d.cats.reduce((s,c)=>s+remaining(c),0);const unpaid=()=>d.cats.filter(c=>c.kind==='fixed').reduce((s,c)=>s+remaining(c),0);function editable(){if(d.closed){alert('الشهر مغلق');return false}if(Object.keys(db.months).some(k=>k>m&&db.months[k].closed)){alert('لا يمكن تعديل شهر يسبق شهراً مغلقاً');return false}return true}function record(c,a,n){if(!editable()||!d.locked)return alert('اعتمد الدخل أولاً');if(!Number.isSafeInteger(a)||a<=0)return alert('أدخل مبلغاً صحيحاً');let warnings=[];if(a>remaining(c))warnings.push('تجاوز المخصص بمقدار '+money(a-remaining(c)));if(d.income-total()-a<unpaid()-(c.kind==='fixed'?Math.min(a,remaining(c)):0))warnings.push('قد لا يكفي الرصيد للالتزامات');if(warnings.length&&!confirm(warnings.join('\n')+'\nهل تريد المتابعة؟'))return;d.expenses.push({id:c.id,amount:a,note:n,date:new Date().toLocaleDateString('ar-SA')});if(c.kind==='fixed'&&!remaining(c))delete d.deferred[c.id];save();render();if(!warnings.length&&c.kind==='flex'&&due(c)>0&&spent(d,c.id)-a<due(c)*.8&&spent(d,c.id)>=due(c)*.8)alert('تنبيه: استهلكت 80% أو أكثر من مخصص '+c.name)}
+$('approve').onclick=()=>{if(!editable()||d.locked)return;let a=cents($('income').value);if(!Number.isSafeInteger(a)||a<=0)return alert('أدخل الدخل');if(confirm('اعتماد الدخل مرة واحدة لهذا الشهر؟')){d.income=a;d.locked=true;save();render()}};$('add').onclick=()=>{let c=d.cats.find(c=>c.id===$('cat').value);if(c){record(c,cents($('amount').value),$('note').value);$('amount').value='';$('note').value=''}};function pay(id,partial){let c=d.cats.find(c=>c.id===id);let a=remaining(c);if(partial){let v=prompt('مبلغ السداد الجزئي',a/100);if(v===null)return;a=cents(v);if(a>remaining(c))return alert('المبلغ أكبر من المستحق')}if(a>0)record(c,a,'سداد التزام')}function defer(id){if(!editable())return;d.deferred[id]=!d.deferred[id];save();render()}function update(id,v){if(!editable())return;let a=cents(v);if(!Number.isSafeInteger(a)||a<0)return;d.cats.find(c=>c.id===id).budget=a;let t=db.templates.find(c=>c.id===id);if(t)t.budget=a;save();render()}$('newcat').onclick=()=>{if(!editable())return;let name=$('name').value.trim(),budget=cents($('budget').value);if(!name||!Number.isSafeInteger(budget)||budget<0)return;let c={id:(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2)),name,budget,kind:$('kind').value};db.templates.push(c);d.cats.push({...c});$('name').value='';$('budget').value='';save();render()};function remove(i){if(editable()&&confirm('حذف العملية؟')){d.expenses.splice(i,1);save();render()}}$('close').onclick=()=>{if(!editable()||!d.locked)return;if(m>=current)return alert('يمكن إغلاق الشهر بعد انتهائه');if(Object.keys(db.months).some(k=>k<m&&!db.months[k].closed))return alert('أغلق الأشهر السابقة أولاً');if(confirm('إغلاق الشهر وترحيل جميع المستحقات غير المسددة؟')){d.saved=Math.max(0,d.income-total()-unpaid());d.closed=true;save();render()}};
+function render(){$('notice').textContent=!storageOK?'تنبيه: التخزين المحلي غير متاح أو تعذر قراءة البيانات. افتح الموقع المنشور في Safari ولا تعتمد على المعاينة.':d.locked&&d.income<total()+reserved()?'تنبيه: الدخل لا يغطي جميع المخصصات الحالية.':'';let disabled=d.closed?'disabled':'';$('income').value=d.income?d.income/100:'';$('income').disabled=d.locked||d.closed;$('approve').disabled=d.locked||d.closed;let selected=$('cat').value;$('cat').innerHTML=d.cats.filter(c=>c.kind==='flex').map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');if([...$('cat').options].some(o=>o.value===selected))$('cat').value=selected;$('bills').innerHTML=d.cats.filter(c=>c.kind==='fixed').map(c=>`<article>
+<b>${esc(c.name)}</b>
+<small>الأساسي: ${money(c.budget)} | المتأخر: ${money(arrears(m,c.id))}</small>
+<div>المستحق: ${money(remaining(c))}</div>
+<small>${remaining(c)===0?'تم الدفع':d.deferred[c.id]?'مؤجل للشهر القادم':'بانتظار السداد'}</small>
+<button ${disabled} onclick="pay('${c.id}',false)">تم الدفع</button> <button ${disabled} onclick="defer('${c.id}')">${d.deferred[c.id]?'إلغاء التأجيل':'تأجيل'}</button> <button ${disabled} onclick="pay('${c.id}',true)">سداد جزئي</button>
+</article>`).join('');$('settings').innerHTML=d.cats.map(c=>`<article>${esc(c.name)}<input ${disabled} type="number" min="0" step=".01" value="${c.budget/100}" onchange="update('${c.id}',this.value)">
+<small class="${spent(d,c.id)>due(c)?'bad':spent(d,c.id)>=due(c)*.8&&due(c)>0?'warn':''}">المصروف: ${money(spent(d,c.id))} | المتبقي: ${money(due(c)-spent(d,c.id))}</small>
+<div class="meter ${spent(d,c.id)>due(c)?'bad':due(c)>0&&spent(d,c.id)>=due(c)*.8?'warn':''}">
+<i style="width:${due(c)>0?Math.min(100,spent(d,c.id)/due(c)*100):spent(d,c.id)>0?100:0}%">
+</i>
+</div>
+</article>`).join('');$('summary').innerHTML=[['الدخل',d.income],['المدفوع فعلياً',total()],['الرصيد النقدي',d.income-total()],['المخصصات المتبقية',reserved()],['الرصيد الحر',d.income-total()-reserved()],['الالتزامات غير المسددة',unpaid()],['الادخار المتوقع',Math.max(0,d.income-total()-unpaid())],['الادخار المسجل',Object.values(db.months).reduce((s,x)=>s+(x.saved||0),0)]].map(([n,v])=>`<p class="line">
+<span>${n}</span>
+<b>${money(v)}</b>
+</p>`).join('');$('history').innerHTML=d.expenses.map((e,i)=>`<article>${esc(d.cats.find(c=>c.id===e.id)?.name||'مصروف')} — ${money(e.amount)}<small>${esc(e.note)} ${esc(e.date)}</small>
+<button ${disabled} onclick="remove(${i})">حذف</button>
+</article>`).join('')||'لا توجد عمليات';$('close').disabled=d.closed;$('add').disabled=d.closed;$('newcat').disabled=d.closed}
+$('backup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='mybudget-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};$('month').max=current;$('month').value=current;$('month').onchange=load;load();
+
 </script>
-</body>
 </html>
